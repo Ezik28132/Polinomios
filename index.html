@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polinomios</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f7f3ef;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      padding: 15px;
+    }
+    h1 {
+      font-size: 2rem;
+      color: #5c6bc0;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    button {
+      background-color: #ffb6b9;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #fff;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #ff9aa2;
+    }
+    .question-container {
+      display: none;
+      background-color: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+    }
+    .question {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+    }
+    .options button {
+      display: block;
+      background-color: #c2e9fb;
+      margin: 10px auto;
+      color: #333;
+      width: 100%;
+      max-width: 250px;
+    }
+    .options button:hover {
+      background-color: #a0d2eb;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      color: #4a5568;
+    }
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      .question-container {
+        padding: 20px;
+        width: 90%;
+      }
+      button {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Polinomios</h1>
+  <button id="playBtn">Play</button>
+
+  <div class="question-container" id="quiz">
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const questions = [
+      { question: '¿Qué es un polinomio?', options: ['Una suma de monomios', 'Una resta de fracciones', 'Una ecuación cuadrática'], answer: 0 },
+      { question: '¿Cuál es una parte del polinomio 3x² + 2x + 1?', options: ['Coeficiente', 'Derivada', 'Ecuación'], answer: 0 },
+      { question: 'Suma: (3x + 2) + (2x + 5) = ?', options: ['5x + 7', '6x + 10', 'x + 3'], answer: 0 },
+      { question: 'Resta: (5x² + 3x) - (2x² + x) = ?', options: ['3x² + 2x', '7x² + 4x', 'x² + 2x'], answer: 0 },
+      { question: '¿Para qué sirven los polinomios?', options: ['Modelar fenómenos reales', 'Sumar fracciones', 'Resolver raíces cuadradas'], answer: 0 },
+      { question: '¿Qué grado tiene el polinomio 4x³ + 2x² + x + 1?', options: ['Grado 3', 'Grado 2', 'Grado 4'], answer: 0 },
+      { question: '¿Qué es el término independiente en un polinomio?', options: ['El número sin variable', 'El término con x', 'El exponente mayor'], answer: 0 },
+      { question: 'Multiplicación: (x + 2)(x + 3) = ?', options: ['x² + 5x + 6', 'x² + 6', '2x + 5'], answer: 0 },
+      { question: 'Resta: (2x³ + x) - (x³ + 3x) = ?', options: ['x³ - 2x', 'x² + 2x', '3x³ - 4x'], answer: 0 },
+      { question: '¿Qué representa el coeficiente en un polinomio?', options: ['El número que acompaña a la variable', 'El exponente de la variable', 'El término independiente'], answer: 0 }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let randomizedQuestions = [];
+
+    const playBtn = document.getElementById('playBtn');
+    const quiz = document.getElementById('quiz');
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const resultEl = document.getElementById('result');
+
+    playBtn.addEventListener('click', () => {
+      playBtn.style.display = 'none';
+      quiz.style.display = 'block';
+      randomizedQuestions = shuffle([...questions]);
+      current = 0;
+      score = 0;
+      showQuestion();
+    });
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function showQuestion() {
+      if (current < randomizedQuestions.length) {
+        const q = randomizedQuestions[current];
+        questionEl.textContent = q.question;
+        optionsEl.innerHTML = '';
+        resultEl.textContent = '';
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.textContent = opt;
+          btn.onclick = () => checkAnswer(i);
+          optionsEl.appendChild(btn);
+        });
+      } else {
+        questionEl.textContent = 'Juego terminado. Tu puntaje: ' + score + '/' + randomizedQuestions.length;
+        optionsEl.innerHTML = '';
+        const restartBtn = document.createElement('button');
+        restartBtn.textContent = 'Reiniciar';
+        restartBtn.onclick = restartGame;
+        optionsEl.appendChild(restartBtn);
+      }
+    }
+
+    function checkAnswer(selected) {
+      const q = randomizedQuestions[current];
+      if (selected === q.answer) {
+        score++;
+        resultEl.textContent = '✅ Correcto!';
+      } else {
+        resultEl.textContent = '❌ Incorrecto';
+      }
+      current++;
+      setTimeout(showQuestion, 1000);
+    }
+
+    function restartGame() {
+      current = 0;
+      score = 0;
+      randomizedQuestions = shuffle([...questions]);
+      showQuestion();
+    }
+  </script>
+</body>
+</html>
